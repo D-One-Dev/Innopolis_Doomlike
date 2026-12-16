@@ -23,6 +23,8 @@ public sealed class PlayerMotor : MonoBehaviour
     private Vector2 _moveInput;
     private bool _sprintHeld;
     private float _pitch;
+    private float _pendingPitch;
+    private float _pendingYaw;
     private bool _jumpRequested;
     private bool _isGrounded;
 
@@ -45,12 +47,6 @@ public sealed class PlayerMotor : MonoBehaviour
             }
         }
 
-        SetCursorLocked(true);
-    }
-
-    private void OnApplicationFocus(bool hasFocus)
-    {
-        SetCursorLocked(hasFocus);
     }
 
     [Inject]
@@ -84,7 +80,23 @@ public sealed class PlayerMotor : MonoBehaviour
             return;
         }
 
-        UpdateLook();
+        if (Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked)
+        {
+            UpdateLook();
+        }
+        else
+        {
+            _input.ConsumeLookDelta();
+            _pendingYaw = 0f;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (cameraTransform != null)
+        {
+            cameraTransform.localRotation = Quaternion.Euler(_pendingPitch, 0f, 0f);
+        }
     }
 
     private void FixedUpdate()
@@ -99,6 +111,12 @@ public sealed class PlayerMotor : MonoBehaviour
             _rigidbody.linearVelocity = Vector3.zero;
             _jumpRequested = false;
             return;
+        }
+
+        if (Mathf.Abs(_pendingYaw) > 0f)
+        {
+            _rigidbody.MoveRotation(_rigidbody.rotation * Quaternion.Euler(0f, _pendingYaw, 0f));
+            _pendingYaw = 0f;
         }
 
         _isGrounded = CheckGrounded();
@@ -138,9 +156,9 @@ public sealed class PlayerMotor : MonoBehaviour
         }
 
         Vector2 look = _input.ConsumeLookDelta();
-        transform.Rotate(Vector3.up, look.x * mouseSensitivity, Space.Self);
+        _pendingYaw += look.x * mouseSensitivity;
         _pitch = Mathf.Clamp(_pitch - look.y * mouseSensitivity, -maxPitch, maxPitch);
-        cameraTransform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        _pendingPitch = _pitch;
     }
 
     private bool CheckGrounded()
@@ -176,9 +194,4 @@ public sealed class PlayerMotor : MonoBehaviour
         _jumpRequested = true;
     }
 
-    private static void SetCursorLocked(bool locked)
-    {
-        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !locked;
-    }
 }

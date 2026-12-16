@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Zenject;
 
@@ -16,6 +17,8 @@ public sealed class PlayerWeaponController : MonoBehaviour
     private HitscanImpactService _impactService;
     private float _nextFireTime;
     private bool _semiAutoRequested;
+
+    public event Action<WeaponConfig> Fired;
 
     private void Awake()
     {
@@ -89,6 +92,7 @@ public sealed class PlayerWeaponController : MonoBehaviour
 
         _nextFireTime = Time.time + Mathf.Max(0.01f, weapon.FireInterval);
         _semiAutoRequested = false;
+        Fired?.Invoke(weapon);
 
         if (weapon.FireMode == WeaponFireMode.Hitscan)
         {
@@ -177,7 +181,7 @@ public sealed class PlayerWeaponController : MonoBehaviour
         }
 
         float spread = Mathf.Tan(spreadDegrees * Mathf.Deg2Rad);
-        Vector2 offset = Random.insideUnitCircle * spread;
+        Vector2 offset = UnityEngine.Random.insideUnitCircle * spread;
         Transform cameraTransform = viewCamera.transform;
         return (forward + cameraTransform.right * offset.x + cameraTransform.up * offset.y).normalized;
     }

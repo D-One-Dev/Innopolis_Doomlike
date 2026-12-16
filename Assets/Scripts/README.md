@@ -1,13 +1,41 @@
 # Doom-like: скрипты геймплея
 
 Набор скриптов для 3D FPS: игрок, оружие, подбираемые предметы и враги на NavMesh.
-HUD нет — здоровье, оружие и боезапас пишутся в консоль.
+В игре есть стартовое меню, HUD, пауза и экран поражения/завершения уровня.
+
+## Текущий игровой цикл
+
+- При запуске сцена открывается с главным экраном. Нажмите `ARENA`, чтобы начать.
+- HUD показывает здоровье, выбранное оружие и оставшийся боезапас.
+- `Esc` открывает и закрывает паузу.
+- После уничтожения всех врагов появляется кнопка перехода на следующий уровень.
+- После последнего уровня кнопка возвращает к первой сцене.
+- При поражении можно перезапустить текущий уровень.
+
+Порядок сцен в Build Settings: `Gameplay`, `Foundry`, `LaunchBay`. Первый уровень сохраняет
+исходную арену. Foundry оформлен как закрытая научная лаборатория, LaunchBay использует
+расширенную расстановку укрытий и холодное освещение.
+
+## Использованные бесплатные аудио-ассеты
+
+- [EFM SciFi Loop Pack Vol.1](https://assetstore.unity.com/packages/slug/367502) — фоновая музыка.
+- [Sci-Fi Small Sound Pack](https://assetstore.unity.com/packages/slug/262068) — выстрел оружия.
+- [Shapeforms Audio Free Sound Effects](https://assetstore.unity.com/packages/slug/183649) — выстрел дробовика.
+- [Free Sound Effects Pack Starter](https://assetstore.unity.com/packages/slug/155776) — звук получения урона игроком.
+- [Force Field - Sci-Fi Collection](https://assetstore.unity.com/packages/slug/113256) — звук попадания по врагу.
+- [SoundBits Free Sound FX Collection](https://assetstore.unity.com/packages/slug/31837) — звук гибели врага.
+- [Free LowPoly SciFi](https://assetstore.unity.com/packages/slug/110070) — модульный интерьер
+  Foundry и материалы, переведённые на URP/Lit для совместимости с проектом.
+
+Клипы назначены в `GameplayAudio` на объекте `SYSTEM` в каждой игровой сцене. Имена файлов
+сохранены в оригинальных папках импортированных пакетов.
 
 ## Структура
 
 ```
 Assets/Scripts/
   Core/
+    Audio/       музыка и звуковые эффекты
     Combat/      урон, здоровье, интерфейс IDamageable
     Player/      ввод, движение, здоровье игрока, сбор предметов, цель для врагов
     Logging/     консольный лог геймплея
